@@ -1,3 +1,4 @@
+
 # CampusConnect Resolve
 
 A full-stack MERN web application for campus grievance redressal and lost & found
@@ -116,3 +117,6 @@ Open the URL it prints (usually `http://localhost:5173`).
   from `.env.example` as shown above.
 - Admin accounts are only created via `seed.js`, not through the public register
   form — this is a deliberate security choice, explained in DOCUMENTATION.md.
+=======
+# campusConnect-Resolve
+>>>>>>> 03e29d801b6955e04ac9c186c7084cfc7a504123
