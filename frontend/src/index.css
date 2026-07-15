@@ -1,0 +1,248 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── DARK THEME (Default) ── */
+    --color-ink: 11 16 32;           /* #0B1020 */
+    --color-ink-light: 20 27 45;     /* #141B2D */
+    --color-brass: 212 164 58;       /* #D4A43A */
+    --color-brass-light: 232 184 78; /* #E8B84E */
+    --color-parchment: 255 255 255;  /* #FFFFFF */
+    --color-slate: 148 163 184;      /* #94A3B8 */
+    --color-success: 16 185 129;
+    --color-warn: 245 158 11;
+    --color-danger: 239 68 68;
+    --color-overlay: 255 255 255;    /* used for white/N utilities */
+  }
+
+  .light {
+    /* ── LIGHT THEME ── */
+    --color-ink: 248 250 252;        /* #F8FAFC */
+    --color-ink-light: 241 245 249;  /* #F1F5F9 */
+    --color-brass: 180 130 20;       /* slightly darker gold for contrast */
+    --color-brass-light: 212 164 58; /* #D4A43A */
+    --color-parchment: 15 23 42;     /* #0F172A */
+    --color-slate: 71 85 105;        /* #475569 */
+    --color-success: 5 150 105;
+    --color-warn: 217 119 6;
+    --color-danger: 220 38 38;
+    --color-overlay: 0 0 0;          /* flip overlays to black-based */
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ink text-parchment font-body antialiased selection:bg-brass/30 selection:text-brassLight;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-white/10 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-white/20;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* New content always sits on top — it expands via the circular clip-path animation */
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-inkLight/60 backdrop-blur-md border border-white/5 shadow-xl;
+  }
+  .glass-card {
+    @apply bg-inkLight/40 backdrop-blur-lg border border-white/10 rounded-2xl shadow-2xl transition-all duration-300 hover:border-brass/50 hover:shadow-brass/10 hover:-translate-y-1;
+  }
+  .glow-brass {
+    box-shadow: 0 0 30px rgba(var(--color-brass) / 0.25);
+  }
+  .glow-brass-sm {
+    box-shadow: 0 0 15px rgba(var(--color-brass) / 0.15);
+  }
+  .text-gradient-gold {
+    @apply text-transparent bg-clip-text bg-gradient-to-r from-brass via-brassLight to-brass;
+  }
+  .bg-grid {
+    background-image: linear-gradient(rgba(var(--color-overlay),0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(var(--color-overlay),0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .bg-dots {
+    background-image: radial-gradient(rgba(var(--color-brass),0.15) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .animate-float-delayed {
+    animation: float 6s ease-in-out infinite 3s;
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-12px) rotate(1deg); }
+  66% { transform: translateY(-6px) rotate(-1deg); }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(var(--color-overlay),0.05), transparent);
+  animation: shimmer 2s infinite;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--color-brass));
+  outline-offset: 2px;
+}
+
+/* ─────────────────────────────────────────────
+   Driver.js Tour Popover – Premium Dark Theme
+───────────────────────────────────────────── */
+.driver-popover.campus-tour-popover {
+  background: rgba(20, 27, 45, 0.95) !important;
+  border: 1px solid rgba(212, 164, 58, 0.3) !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(20px) !important;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(212, 164, 58, 0.08) !important;
+  padding: 24px !important;
+  max-width: 360px !important;
+}
+
+.dark .driver-popover.campus-tour-popover {
+  background: rgba(20, 27, 45, 0.97) !important;
+}
+
+.light .driver-popover.campus-tour-popover {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border: 1px solid rgba(180, 130, 20, 0.4) !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12), 0 0 30px rgba(180, 130, 20, 0.08) !important;
+}
+
+.campus-tour-popover .driver-popover-title {
+  font-family: 'Playfair Display', serif !important;
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  margin-bottom: 8px !important;
+}
+
+.light .campus-tour-popover .driver-popover-title {
+  color: #0F172A !important;
+}
+
+.campus-tour-popover .driver-popover-description {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.875rem !important;
+  color: #94A3B8 !important;
+  line-height: 1.6 !important;
+}
+
+.light .campus-tour-popover .driver-popover-description {
+  color: #475569 !important;
+}
+
+.campus-tour-popover .driver-popover-progress-text {
+  font-size: 0.7rem !important;
+  color: #D4A43A !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+.campus-tour-popover .driver-popover-footer {
+  margin-top: 16px !important;
+  display: flex !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+.campus-tour-popover .driver-popover-prev-btn,
+.campus-tour-popover .driver-popover-next-btn,
+.campus-tour-popover .driver-popover-close-btn {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+  padding: 8px 16px !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: all 0.2s !important;
+}
+
+.campus-tour-popover .driver-popover-next-btn {
+  background: linear-gradient(135deg, #D4A43A, #E8B84E) !important;
+  color: #0B1020 !important;
+  box-shadow: 0 4px 15px rgba(212, 164, 58, 0.3) !important;
+}
+
+.campus-tour-popover .driver-popover-next-btn:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 6px 20px rgba(212, 164, 58, 0.4) !important;
+}
+
+.campus-tour-popover .driver-popover-prev-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #94A3B8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.campus-tour-popover .driver-popover-prev-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+.campus-tour-popover .driver-popover-close-btn {
+  background: transparent !important;
+  color: #94A3B8 !important;
+  position: absolute !important;
+  top: 12px !important;
+  right: 12px !important;
+  padding: 4px 8px !important;
+  font-size: 1.2rem !important;
+}
+
+.driver-overlay {
+  background: rgba(11, 16, 32, 0.7) !important;
+  backdrop-filter: blur(2px) !important;
+}
+
+.driver-popover-arrow {
+  display: none !important;
+}
