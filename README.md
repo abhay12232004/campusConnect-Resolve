@@ -119,4 +119,4 @@ Open the URL it prints (usually `http://localhost:5173`).
   form — this is a deliberate security choice, explained in DOCUMENTATION.md.
 =======
 # campusConnect-Resolve
->>>>>>> 03e29d801b6955e04ac9c186c7084cfc7a504123
+
