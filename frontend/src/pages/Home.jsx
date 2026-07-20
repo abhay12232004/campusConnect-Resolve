@@ -41,8 +41,8 @@ const features = [
 ];
 
 const steps = [
-  { num: "01", title: "Submit Complaint", desc: "Describe your issue in under 60 seconds." },
-  { num: "02", title: "AI Routes It", desc: "Auto-classified and sent to the right team." },
+  { num: "01", title: "Submit Complaint", desc: "Describe your issue. Use AI Enhance to write it perfectly." },
+  { num: "02", title: "Smart Routing", desc: "Auto-classified and sent to the right team instantly." },
   { num: "03", title: "Staff Acts", desc: "Department reviews and starts resolution." },
   { num: "04", title: "You Get Updated", desc: "Real-time notifications keep you informed." },
   { num: "05", title: "Resolved & Rated", desc: "Close the loop with feedback." },
@@ -81,7 +81,7 @@ const testimonials = [
 const faqs = [
   {
     q: "How does AI routing work?",
-    a: "When you type your complaint, the system analyzes keywords and auto-assigns it to the most relevant department staff — bypassing manual sorting entirely."
+    a: "When you submit a complaint, our system auto-assigns it to the right department's staff member — picking the one with the fewest open tickets for fastest resolution. You can also use the ✨ AI Enhance button in the complaint form to auto-improve your description using Gemini AI."
   },
   {
     q: "Can I track my complaint in real-time?",
@@ -141,8 +141,8 @@ export default function Home() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brass/10 border border-brass/25 mb-8 backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-brass animate-pulse" />
-              <span className="text-sm font-medium text-brass tracking-wide">AI-Powered · Live · Free</span>
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+              <span className="text-sm font-medium text-brass tracking-wide">Smart Routing · Real-time · Free</span>
             </div>
 
             <h1 className="font-display text-5xl md:text-7xl lg:text-8xl font-bold leading-[1.05] tracking-tight mb-6 text-parchment">

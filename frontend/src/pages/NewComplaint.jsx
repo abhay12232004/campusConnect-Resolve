@@ -6,8 +6,8 @@ import { Sidebar } from "../components/Sidebar.jsx";
 import { Button } from "../components/ui/Button.jsx";
 import { Card } from "../components/ui/Card.jsx";
 import {
-  FileText, Image, Upload, X, CheckCircle2, AlertCircle,
-  ChevronDown, Sparkles, ArrowRight, Loader2
+  FileText, Upload, X, CheckCircle2, AlertCircle,
+  Sparkles, ArrowRight, Loader2, Wand2
 } from "lucide-react";
 import { cn } from "../lib/utils.js";
 
@@ -115,6 +115,131 @@ const NewComplaint = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [aiEnhancing, setAiEnhancing] = useState(false);
+  const [aiError, setAiError] = useState("");
+
+  // Gemini / Groq / Grok AI: enhance complaint description
+  const handleAIEnhance = async () => {
+    if (!form.description.trim() || form.description.trim().length < 10) {
+      setAiError("Please write at least a few words first before enhancing.");
+      setTimeout(() => setAiError(""), 3000);
+      return;
+    }
+    setAiEnhancing(true);
+    setAiError("");
+    try {
+      const prompt = `You are helping a college student write a formal complaint to their college administration.
+
+The student wrote: "${form.description}"
+Category: ${form.category}
+Title: "${form.title || 'Not provided'}"
+
+Rewrite this as a clear, professional, formal complaint in 3-4 sentences. Keep it factual and respectful. Do not add fictional details. Return ONLY the improved complaint text, nothing else.`;
+
+      let enhanced = "";
+      const groqKey = import.meta.env.VITE_GROQ_API_KEY;
+      const grokKey = import.meta.env.VITE_GROK_API_KEY;
+      const geminiKey = import.meta.env.VITE_GEMINI_API_KEY;
+
+      if (groqKey) {
+        // Use Groq API (Llama 3)
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${groqKey}`
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-specdec",
+            messages: [
+              {
+                role: "system",
+                content: "You are a professional assistant helping a college student write a formal complaint to their college administration. Rewrite the user's input as a clear, professional, formal complaint in 3-4 sentences. Keep it factual and respectful. Do not add fictional details. Return ONLY the improved complaint text, nothing else."
+              },
+              {
+                role: "user",
+                content: `Title: ${form.title || 'Not provided'}\nCategory: ${form.category}\nInput: ${form.description}`
+              }
+            ],
+            temperature: 0.5,
+            max_tokens: 300
+          })
+        });
+        const data = await res.json();
+        if (data?.error) {
+          setAiError(`Groq Error: ${data.error.message}`);
+          console.error("Groq API Error:", data.error);
+          return;
+        }
+        enhanced = data?.choices?.[0]?.message?.content;
+      } else if (grokKey) {
+        // Use xAI Grok API
+        const res = await fetch("https://api.x.ai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${grokKey}`
+          },
+          body: JSON.stringify({
+            model: "grok-2-1212",
+            messages: [
+              {
+                role: "system",
+                content: "You are a professional assistant helping a college student write a formal complaint to their college administration. Rewrite the user's input as a clear, professional, formal complaint in 3-4 sentences. Keep it factual and respectful. Do not add fictional details. Return ONLY the improved complaint text, nothing else."
+              },
+              {
+                role: "user",
+                content: `Title: ${form.title || 'Not provided'}\nCategory: ${form.category}\nInput: ${form.description}`
+              }
+            ],
+            temperature: 0.5,
+            max_tokens: 300
+          })
+        });
+        const data = await res.json();
+        if (data?.error) {
+          setAiError(`Grok Error: ${data.error.message}`);
+          console.error("Grok API Error:", data.error);
+          return;
+        }
+        enhanced = data?.choices?.[0]?.message?.content;
+      } else if (geminiKey) {
+        // Use Gemini API
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.5, maxOutputTokens: 300 }
+            })
+          }
+        );
+        const data = await res.json();
+        if (data?.error) {
+          setAiError(`Gemini Error: ${data.error.message}`);
+          console.error("Gemini API Error:", data.error);
+          return;
+        }
+        enhanced = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      } else {
+        setAiError("Please set VITE_GROQ_API_KEY, VITE_GROK_API_KEY, or VITE_GEMINI_API_KEY in your .env file.");
+        return;
+      }
+
+      if (enhanced) {
+        setForm(prev => ({ ...prev, description: enhanced.trim() }));
+      } else {
+        setAiError("AI could not enhance. Try again.");
+      }
+    } catch (e) {
+      setAiError("AI enhancement failed. Check your connection.");
+      console.error("AI Enhance connection error:", e);
+    } finally {
+      setAiEnhancing(false);
+    }
+  };
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -172,13 +297,13 @@ const NewComplaint = () => {
               </div>
               <div>
                 <h1 className="font-display text-3xl font-bold text-parchment">Raise a Complaint</h1>
-                <p className="text-slate text-sm">AI-powered routing to the right department.</p>
+                <p className="text-slate text-sm">Auto-routed to the right department instantly.</p>
               </div>
             </div>
 
             <div className="mt-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brass/5 border border-brass/20 w-fit">
               <Sparkles className="w-4 h-4 text-brass" />
-              <span className="text-sm text-brass">AI will auto-detect category & route to staff</span>
+              <span className="text-sm text-brass">Use ✨ AI Enhance to improve your description with Gemini AI</span>
             </div>
           </motion.div>
 
@@ -267,15 +392,52 @@ const NewComplaint = () => {
                     onChange={handleChange}
                     required
                   />
-                  <FloatingTextarea
-                    label="Detailed Description"
-                    name="description"
-                    value={form.description}
-                    onChange={handleChange}
-                    required
-                    maxLength={1000}
-                    rows={6}
-                  />
+                  <div className="space-y-2">
+                    <FloatingTextarea
+                      label="Detailed Description"
+                      name="description"
+                      value={form.description}
+                      onChange={handleChange}
+                      required
+                      maxLength={1000}
+                      rows={6}
+                    />
+                    {/* AI Enhance Button */}
+                    <div className="flex items-center justify-between">
+                      <AnimatePresence>
+                        {aiError && (
+                          <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="text-xs text-danger flex items-center gap-1"
+                          >
+                            <AlertCircle className="w-3 h-3" /> {aiError}
+                          </motion.p>
+                        )}
+                      </AnimatePresence>
+                      <motion.button
+                        type="button"
+                        onClick={handleAIEnhance}
+                        disabled={aiEnhancing}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.97 }}
+                        className={cn(
+                          "ml-auto flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200",
+                          "bg-gradient-to-r from-purple-600/20 to-brass/20 border border-purple-500/30",
+                          "text-purple-300 hover:border-purple-400/60 hover:text-purple-200",
+                          "shadow-[0_0_15px_rgba(147,51,234,0.1)] hover:shadow-[0_0_20px_rgba(147,51,234,0.2)]",
+                          aiEnhancing && "opacity-70 cursor-not-allowed"
+                        )}
+                      >
+                        {aiEnhancing ? (
+                          <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Enhancing...</>
+                        ) : (
+                          <><Wand2 className="w-3.5 h-3.5" /> ✨ AI Enhance</>
+                        )}
+                      </motion.button>
+                    </div>
+                  </div>
                 </Card>
 
                 {/* Image Upload */}
